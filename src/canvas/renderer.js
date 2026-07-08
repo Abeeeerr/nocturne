@@ -159,13 +159,16 @@ export function drawScene(ctx, scene) {
   const ty0 = Math.floor((tl.y - 800) / TILE);
   const ty1 = Math.floor((br.y + 800) / TILE);
 
-  // Nebula haze, deepest layer.
+  // Nebula haze, deepest layer. Fades out as you zoom in: from afar it reads
+  // as galaxy dust, but up close the blobs blow up into screen-filling
+  // smudges, so the near sky stays clean and dark.
+  const hazeFade = 0.25 + 0.75 * Math.min(1, Math.max(0, (0.9 - zoom) / 0.7));
   for (let tx = tx0; tx <= tx1; tx++) {
     for (let ty = ty0; ty <= ty1; ty++) {
       for (const b of hazeForTile(tx, ty)) {
         const p = viewport.worldToScreen(b.x, b.y, w, h);
         const r = b.r * zoom;
-        ctx.globalAlpha = b.alpha;
+        ctx.globalAlpha = b.alpha * hazeFade;
         ctx.drawImage(hazeSprite(b.color), p.x - r, p.y - r, r * 2, r * 2);
       }
     }
